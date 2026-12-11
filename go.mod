@@ -2,7 +2,7 @@ module github.com/sergeymakinen/postfix_exporter/v2
 
 go 1.26.0
 
-toolchain go1.26.11
+toolchain go1.27.5
 
 require (
 	github.com/alecthomas/kingpin/v2 v2.4.0
