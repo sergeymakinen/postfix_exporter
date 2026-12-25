@@ -3,13 +3,16 @@ on:
     branches:
       - '**'
   pull_request:
+  workflow_call:
+permissions:
+  contents: read
 name: Test
 jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Check out code
         uses: actions/checkout@v7
       - name: Install Go
         uses: actions/setup-go@v7
