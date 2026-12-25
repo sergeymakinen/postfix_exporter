@@ -1,0 +1,6 @@
+version: "2"
+linters:
+  exclusions:
+    rules:
+      - path: (.+)\.go$
+        text: Error return value of .(os\.Std(out|err)\..*|.*Close|os\.Remove). is not checked

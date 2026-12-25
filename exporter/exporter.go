@@ -184,7 +184,8 @@ func (e *Exporter) process(r record, err error) {
 	}
 	daemon := r.Subprogram[strings.LastIndexByte(r.Subprogram, '/')+1:]
 	found := true
-	if daemon == "postscreen" {
+	switch daemon {
+	case "postscreen":
 		if matches := rePsConnect.FindStringSubmatch(r.Text); matches != nil {
 			e.postscreen.WithLabelValues("CONNECT").Inc()
 		} else if matches := rePsDNS.FindStringSubmatch(r.Text); matches != nil {
@@ -224,7 +225,7 @@ func (e *Exporter) process(r record, err error) {
 		} else {
 			found = false
 		}
-	} else if daemon == "smtpd" {
+	case "smtpd":
 		if strings.HasPrefix(r.Text, "NOQUEUE: reject:") {
 			if matches := reNoqueueReject.FindStringSubmatch(r.Text); matches != nil {
 				value := func(match config.MatchType) string {
@@ -261,7 +262,7 @@ func (e *Exporter) process(r record, err error) {
 		} else {
 			found = false
 		}
-	} else if daemon == "smtp" {
+	case "smtp":
 		if matches := reQueueStatus.FindStringSubmatch(r.Text); matches != nil {
 			e.statuses.WithLabelValues(r.Subprogram, matches[3]).Inc()
 			f, _ := strconv.ParseFloat(matches[1], 64)
@@ -278,7 +279,7 @@ func (e *Exporter) process(r record, err error) {
 		} else {
 			found = false
 		}
-	} else if daemon == "lmtp" {
+	case "lmtp":
 		if matches := reQueueStatus.FindStringSubmatch(r.Text); matches != nil {
 			e.statuses.WithLabelValues(r.Subprogram, matches[3]).Inc()
 			f, _ := strconv.ParseFloat(matches[1], 64)
@@ -287,19 +288,19 @@ func (e *Exporter) process(r record, err error) {
 		} else {
 			found = false
 		}
-	} else if daemon == "cleanup" {
+	case "cleanup":
 		if matches := reMilter.FindStringSubmatch(r.Text); matches != nil {
 			e.milter.WithLabelValues(r.Subprogram, matches[1]).Inc()
 		} else {
 			found = false
 		}
-	} else if daemon == "qmgr" {
+	case "qmgr":
 		if matches := reQmgrStatus.FindStringSubmatch(r.Text); matches != nil {
 			e.qmgrStatuses.WithLabelValues(matches[1]).Inc()
 		} else {
 			found = false
 		}
-	} else {
+	default:
 		found = false
 	}
 	if found {
